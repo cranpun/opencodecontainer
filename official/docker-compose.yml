@@ -1,0 +1,35 @@
+services:
+  opencode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+
+    volumes:
+      - ${PROJECT_DIR:-../my-project}:/workspace
+      - ./config:/home/opencode/.config/opencode
+      - opencode-data:/home/opencode/.local/share/opencode
+
+    entrypoint: /bin/bash
+
+    environment:
+      - HOME=/home/opencode
+
+    restart: "no"
+
+    networks:
+      - net_vllm
+
+volumes:
+  opencode-data:
+
+networks:
+  net_vllm:
+    external: true
+    name: vllmprj_net_vllm
